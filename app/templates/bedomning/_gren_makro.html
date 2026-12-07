@@ -121,7 +121,10 @@
     {% endif %}
 
     {% if not eget and eff %}
-    <span class="text-[11px] italic text-stone-500">ärvt: {{ SVAR[eff.svar].kort }} (från {{ eff.kalla_namn }})</span>
+    {# Same width cap as the comments below: the source name can be a whole
+       requirement sentence, and unbounded it squeezed the title column to one
+       word per line. #}
+    <p class="w-72 max-w-full text-right text-[11px] italic text-stone-500">ärvt: {{ SVAR[eff.svar].kort }} (från {{ eff.kalla_namn }})</p>
     {% endif %}
 
     {# Two comments on every own answer (migration 0009). The open one is
