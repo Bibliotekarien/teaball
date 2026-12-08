@@ -34,7 +34,12 @@ MAXLANGD = {
     "rattslig_grund": 600,
     "lagringsplats": 600,
     "gallring": 600,
+    "vagledning": 3000,
 }
+
+# Tecken som inleder en punkt när admin klistrar in en färdig lista; de
+# skalas bort så att fliken inte visar två punkter per rad.
+_PUNKTTECKEN = "-*•–"
 
 # Texten som stod fast på integritetssidan före migration 0014. En databas
 # som redan visade den får den som värde (fyll_integritetstexter), så att
@@ -67,6 +72,8 @@ class Instans:
     rattslig_grund: str = ""
     lagringsplats: str = ""
     gallring: str = ""
+    # Vägledningen för bedömningen (migration 0015), en punkt per rad.
+    vagledning: str = ""
     # Sätts av operatören (scripts/organisationer.py matomo), inte på
     # /installningar; se migration 0011.
     matomo_site_id: str = ""
@@ -75,6 +82,14 @@ class Instans:
     def systemnamn(self) -> str:
         """Namnet att skriva i löptext; neutralt när inget är angivet."""
         return self.nuvarande_system or NEUTRALT_SYSTEM
+
+    @property
+    def vagledning_punkter(self) -> list[str]:
+        """Vägledningens rader som punkter: tomma rader och inledande
+        punkttecken bort. Tom lista = ingen flik."""
+        punkter = (rad.strip().lstrip(_PUNKTTECKEN).strip()
+                   for rad in self.vagledning.splitlines())
+        return [p for p in punkter if p]
 
 
 _FALT = [f.name for f in fields(Instans)]

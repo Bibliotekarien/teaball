@@ -98,8 +98,11 @@
 
   // Öppnar grenen ned till noden och stryker kedjan ur minnet, så noden är
   // synlig både nu och efter nästa swap. Returnerar nodens <li> (eller null).
+  // Går via raden (#rad-<id>), som båda vyerna har — grenens <li> heter
+  // nod-<id> i kravträdet men gren-<id> i bedömningen.
   function oppnaGrenTill(id) {
-    return oppnaKedja(document.getElementById("nod-" + id));
+    var rad = document.getElementById("rad-" + id);
+    return oppnaKedja(rad && rad.closest("li[data-nod]"));
   }
   function oppnaKedja(li) {
     var kompakterade = lasKompakterade();
@@ -291,4 +294,89 @@
   } else {
     document.addEventListener("DOMContentLoaded", aterstall);
   }
+})();
+
+// Sidomenyn visar var på sidan man är (behovsträdet och bedömningen): den
+// gren vars rad senast passerat en linje en fjärdedel ned i viewporten får
+// aria-current="location" (stilen sitter i tailwind.in.css), och är det en
+// undergren märks även dess översta nivå. Rader i hopfällda grenar har ingen
+// höjd och hoppas över. Längst ned på sidan når de sista raderna aldrig
+// linjen — har man klickat sig dit (ankaret i URL:en syns i fönstret) gäller
+// då ankaret. Menyn byts ut med trädet vid htmx-swappar, så den slås upp på
+// nytt varje gång i stället för att sparas. Lyssnarna registreras även när
+// sidan laddas utan meny (tomt eller bortfiltrerat träd), eftersom menyn
+// kan komma in med en senare swap; uppdatera() gör ingenting utan meny.
+(function () {
+  "use strict";
+  var vantar = false;
+
+  function aktuellLank(lankar) {
+    var linje = window.innerHeight / 4;
+    var aktiv = null;
+    for (var i = 0; i < lankar.length; i++) {
+      var mal = document.getElementById(lankar[i].getAttribute("href").slice(1));
+      if (!mal) continue;
+      var ruta = mal.getBoundingClientRect();
+      if (ruta.height === 0) continue;
+      // Raderna står i dokumentordning: första synliga under linjen avslutar.
+      if (ruta.top > linje) break;
+      aktiv = lankar[i];
+    }
+    var langstNed = window.innerHeight + window.scrollY
+      >= document.documentElement.scrollHeight - 2;
+    if (langstNed && location.hash) {
+      var ankrad = Array.prototype.find.call(lankar, function (a) {
+        return a.getAttribute("href") === location.hash;
+      });
+      var ankarmal = ankrad && document.getElementById(location.hash.slice(1));
+      var r = ankarmal && ankarmal.getBoundingClientRect();
+      if (r && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight) aktiv = ankrad;
+    }
+    return aktiv;
+  }
+
+  function uppdatera() {
+    vantar = false;
+    var meny = document.querySelector("[data-tradmeny]");
+    if (!meny || !meny.offsetParent) return;  // dold under lg-brytpunkten
+    var lankar = meny.querySelectorAll("a[href^='#rad-']");
+    var aktiv = aktuellLank(lankar);
+    var topp = aktiv && aktiv.closest("li").parentElement.closest("li");
+    var toppLank = topp && topp.querySelector(":scope > a");
+    var bytt = false;
+    lankar.forEach(function (a) {
+      var ar = a === aktiv;
+      if (ar !== (a.getAttribute("aria-current") === "location")) {
+        bytt = true;
+        if (ar) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
+      }
+      a.classList.toggle("i-aktuell-gren", a === toppLank);
+    });
+    // Menyn scrollar själv när den är längre än fönstret: håll den aktuella
+    // länken inom synhåll, utan att röra sidans egen scroll.
+    if (bytt && aktiv && meny.scrollHeight > meny.clientHeight) {
+      var m = meny.getBoundingClientRect();
+      var a = aktiv.getBoundingClientRect();
+      var marginal = 24;
+      if (a.top < m.top + marginal) meny.scrollTop -= m.top + marginal - a.top;
+      else if (a.bottom > m.bottom - marginal) meny.scrollTop += a.bottom - (m.bottom - marginal);
+    }
+  }
+
+  function begar() {
+    if (vantar) return;
+    vantar = true;
+    window.requestAnimationFrame(uppdatera);
+  }
+
+  window.addEventListener("scroll", begar, { passive: true });
+  window.addEventListener("resize", begar);
+  window.addEventListener("hashchange", begar);
+  // Att fälla ut eller ihop en gren flyttar raderna under den. toggle
+  // bubblar inte — lyssna i capture-fasen.
+  document.addEventListener("toggle", begar, true);
+  document.addEventListener("htmx:afterSettle", begar);
+  window.addEventListener("load", begar);
+  begar();
 })();

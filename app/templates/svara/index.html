@@ -1,5 +1,8 @@
 {% extends "base_medlem.html" %}
 {% block titel %}Er bedömning – Teaball{% endblock %}
+{# Sidomenyn (w-56 + gap) får plats bredvid trädet utan att trädet blir
+   smalare än förut, som i behovsträdet. #}
+{% block huvudbredd %}max-w-4xl lg:max-w-6xl{% endblock %}
 {% block huvudskript %}
 <script src="{{ static_url('js/trad.js') }}" defer></script>
 {% endblock %}
@@ -7,6 +10,8 @@
 <p class="mb-3 text-sm text-stone-600">
   Ni svarar som <strong>{{ principal.namn }}</strong>. För varje funktion:
   behöver ni den till go-live, kan den komma senare, eller behövs den inte?
+  {% if instans_aktuell().vagledning_punkter %}Läs gärna <strong>Att tänka på</strong>
+  (den röda fliken till höger) innan ni börjar.{% endif %}
 </p>
 <form method="get" action="/svara" class="mb-3 text-sm">
   <label class="flex cursor-pointer items-center gap-1.5 text-stone-600">
@@ -29,4 +34,5 @@
 </form>
 {% include "bedomning/_innehall.html" %}
 {% include "bedomning/_vypanel.html" %}
+{% include "_vagledning.html" %}
 {% endblock %}

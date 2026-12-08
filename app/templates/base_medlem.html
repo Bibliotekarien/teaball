@@ -32,7 +32,7 @@
     {% endfor %}
   </nav>
   {% endif %}
-  <main class="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-5{% if principal %} ordlista-luft{% endif %}">
+  <main class="mx-auto {% block huvudbredd %}max-w-4xl{% endblock %} px-3 py-4 sm:px-6 sm:py-5{% if principal %} ordlista-luft{% endif %}">
     {% block innehall %}{% endblock %}
   </main>
   {% if principal %}{% include "_ordlista.html" %}{% endif %}

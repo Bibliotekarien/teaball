@@ -306,6 +306,40 @@ def test_vyvaxling_i_medlemsvyn(app_db, klient_fabrik):
     assert ">En längre förklaring.</p>" not in gren.text
 
 
+def _meny(sida):
+    start = sida.index("data-tradmeny")
+    return sida[start:sida.index("</nav>", start)]
+
+
+def test_sidomenyn_i_bedomningen(client, app_db, klient_fabrik):
+    """Samma sidomeny som behovsträdet: två översta nivåerna som ankare till
+    raderna, i både proxyvyn och medlemmarnas vy, och byggd av det filtrerade
+    trädet."""
+    ids, medlem, _ = _förbered(client, app_db)
+    sida = client.get(f"/bedomning?medlem_id={medlem}").text
+    meny = _meny(sida)
+    for nyckel in ("publicering", "registrera", "import", "export"):
+        assert f'href="#rad-{ids[nyckel]}"' in meny
+        assert f'id="rad-{ids[nyckel]}"' in sida
+    for nyckel in ("wos", "dubblett"):  # djup 2+ hör inte hemma i menyn
+        assert f'href="#rad-{ids[nyckel]}"' not in meny
+
+    # Dolda förmågor försvinner ur menyn som ur trädet.
+    meny = _meny(client.get(f"/bedomning?medlem_id={medlem}&dolj_formagor=1").text)
+    assert f'href="#rad-{ids["publicering"]}"' not in meny
+
+    klient = klient_fabrik()
+    klient.get(f"/svara/{ge_token(app_db, medlem)}", follow_redirects=False)
+    meny = _meny(klient.get("/svara").text)
+    assert f'href="#rad-{ids["import"]}"' in meny
+
+
+def test_ingen_sidomeny_utan_noder(client, app_db):
+    skapa_medlem(app_db, "Uppsala universitet")
+    logga_in(client, app_db)
+    assert "data-tradmeny" not in client.get("/bedomning").text
+
+
 def test_delade_oppna_kommentarer_visas_anonymt(client, app_db):
     ids, medlem, token = _förbered(client, app_db)
     annan = skapa_medlem(app_db, "Kungliga Tekniska högskolan")

@@ -8,7 +8,7 @@ from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
 from app import config
-from app.instans import Instanstext
+from app.instans import Instanstext, aktuell as aktuell_instans
 from app.auth.csrf import csrf_token
 from app.services.bedomning import OPPEN_DELNING
 from app.services.trad import TYP_LABEL
@@ -150,6 +150,9 @@ templates.env.globals["TYP_LABEL"] = TYP_LABEL
 templates.env.globals["FASER"] = FASER
 templates.env.globals["OPPEN_DELNING"] = OPPEN_DELNING
 templates.env.globals["ORDLISTA"] = ORDLISTA
+# Anropets instanstexter (vägledningsfliken m.m.); en funktion, så att varje
+# anrop läser det som gäller just då.
+templates.env.globals["instans_aktuell"] = aktuell_instans
 
 
 def is_htmx(request: Request) -> bool:

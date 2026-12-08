@@ -1,0 +1,18 @@
+{# Vägledning för bedömningen: en röd lodrät flik i högerkanten, ovanför
+   ordlistans, som fäller ut en panel med organisationens punkter om hur man
+   ska tänka när man svarar. Samma mekanik som ordlistan (.sidoflik i
+   tailwind.in.css, Esc och klick utanför i app.js); röd så att den skiljer
+   sig från ordlistan och syns. Punkterna skrivs av admin under Inställningar
+   (instans.vagledning); är fältet tomt visas ingen flik alls. #}
+{% set punkter = instans_aktuell().vagledning_punkter %}
+{% if punkter %}
+<details class="sidoflik sidoflik-ovre print:hidden" data-sidoflik data-vagledning>
+  <summary class="cursor-pointer select-none rounded-md bg-red-800 px-1.5 py-3 text-xs font-medium text-white shadow-lg hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-700">Att tänka på</summary>
+  <aside aria-label="Att tänka på" class="sidoflik-panel border-l-4 border-red-800 bg-white p-4 text-sm shadow-lg">
+    <h2 class="mb-3 font-serif text-red-900">Att tänka på</h2>
+    <ul class="list-disc space-y-2 pl-5 text-stone-700">
+      {% for p in punkter %}<li>{{ p }}</li>{% endfor %}
+    </ul>
+  </aside>
+</details>
+{% endif %}

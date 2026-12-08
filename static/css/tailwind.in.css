@@ -34,13 +34,19 @@ details:not([open]) > summary .gren-summa:not(:empty) {
   animation: nyss-sparad-blink 1.2s ease-out;
 }
 
-/* Ordlistan (_ordlista.html): lodrät flik mitt i högerkanten som fäller ut
-   en panel; fliken följer med panelens kant när den är öppen. Ren <details>.
-   Bredden får aldrig ta hela skärmen — fliken ska alltid gå att klicka. */
-.ordlista {
-  --ordlista-bredd: min(22rem, calc(100vw - 2.5rem));
+/* Sidoflikarna (_ordlista.html, _vagledning.html): lodräta flikar i
+   högerkanten som fäller ut en panel; fliken följer med panelens kant när
+   den är öppen. Ren <details>. Bredden får aldrig ta hela skärmen — fliken
+   ska alltid gå att klicka. Ensam sitter en flik mitt i kanten. Finns
+   vägledningen (.sidoflik-ovre) står flikarna i stället kant i kant kring
+   mitten — vägledningen med underkanten, ordlistan med överkanten — så
+   glappet håller oavsett etikettlängd och teckensnitt. app.js stänger den
+   ena när den andra öppnas, och en öppen flik ligger ett lager över den
+   stängda, som annars ritas ovanpå panelen (den kommer senare i sidan). */
+.sidoflik {
+  --sidoflik-bredd: min(22rem, calc(100vw - 2.5rem));
 }
-.ordlista > summary {
+.sidoflik > summary {
   position: fixed;
   top: 50%;
   right: 0;
@@ -51,21 +57,46 @@ details:not([open]) > summary .gren-summa:not(:empty) {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
-.ordlista > summary::-webkit-details-marker {
+.sidoflik > summary::-webkit-details-marker {
   display: none;
 }
-.ordlista[open] > summary {
-  right: var(--ordlista-bredd);
+.sidoflik-ovre > summary {
+  top: calc(50% - 0.25rem);
+  transform: translateY(-100%);
 }
-.ordlista-panel {
+body:has(.sidoflik-ovre) .sidoflik:not(.sidoflik-ovre) > summary {
+  top: calc(50% + 0.25rem);
+  transform: none;
+}
+.sidoflik[open] > summary {
+  right: var(--sidoflik-bredd);
+}
+.sidoflik[open] > summary,
+.sidoflik[open] > .sidoflik-panel {
+  z-index: 31;
+}
+.sidoflik-panel {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
   z-index: 30;
-  width: var(--ordlista-bredd);
+  width: var(--sidoflik-bredd);
   overflow-y: auto;
 }
+
+/* Sidomenyn i behovsträdet och bedömningen: grenen man befinner sig i
+   (trad.js sätter aria-current="location" medan man scrollar), och dess
+   översta nivå när det är en undergren som är aktuell. */
+[data-tradmeny] a[aria-current="location"] {
+  background-color: var(--color-blue-50);
+  color: var(--color-blue-900);
+  box-shadow: inset 2px 0 0 var(--color-blue-800);
+}
+[data-tradmeny] a.i-aktuell-gren {
+  color: var(--color-blue-900);
+}
+
 /* På smala skärmar ligger innehållet kant i kant med fliken — ge huvudytan
    luft så fliken inte täcker högerställda knappar. */
 @media (max-width: 64rem) {

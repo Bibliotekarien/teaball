@@ -1,12 +1,13 @@
 {# Utfällbar ordlista: en lodrät flik i högerkanten som fäller ut en panel.
    Ren <details> — fungerar utan JS (fliken växlar); app.js lägger till Esc
-   och klick utanför för att stänga. Placeringen sitter i .ordlista-reglerna
-   i tailwind.in.css. Typer, statusar och svar läses ur samma tabeller som
-   resten av gränssnittet (app/web.py), övriga begrepp ur ORDLISTA. #}
+   och klick utanför för att stänga. Placeringen sitter i .sidoflik-reglerna
+   i tailwind.in.css (delas med vägledningsfliken, _vagledning.html).
+   Typer, statusar och svar läses ur samma tabeller som resten av
+   gränssnittet (app/web.py), övriga begrepp ur ORDLISTA. #}
 {% set forvaltare = principal and principal.kind == "forvaltare" %}
-<details class="ordlista print:hidden" data-ordlista>
+<details class="sidoflik print:hidden" data-sidoflik data-ordlista>
   <summary class="cursor-pointer select-none rounded-md bg-blue-900 px-1.5 py-3 text-xs font-medium text-white shadow-lg hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">Ordlista</summary>
-  <aside aria-label="Ordlista" class="ordlista-panel border-l border-stone-200 bg-white p-4 text-sm shadow-lg">
+  <aside aria-label="Ordlista" class="sidoflik-panel border-l border-stone-200 bg-white p-4 text-sm shadow-lg">
     <h2 class="mb-3 font-serif text-blue-900">Ordlista</h2>
 
     <h3 class="mb-1.5 text-xs font-medium text-stone-700">Typer</h3>

@@ -51,3 +51,20 @@ def test_alla_knapparna_ligger_i_egen_grupp_som_js_visar(client, app_db):
     assert "Kompakt vy" not in grupp and "Detaljerad vy" not in grupp
     assert '[data-trad-alla-grupp]' in TRAD_JS
     assert 'grupp.classList.remove("hidden")' in TRAD_JS
+
+
+def test_sidomenyn_oppnar_grenar_i_bada_vyerna():
+    # Grenens <li> heter nod-<id> i kravträdet men gren-<id> i bedömningen;
+    # menyklicket går därför via raden, som båda har.
+    assert 'getElementById("rad-" + id)' in TRAD_JS
+    assert 'getElementById("nod-" + id)' not in TRAD_JS
+
+
+def test_sidomenyn_markerar_aktuell_gren_utan_layoutstorm():
+    # Scrollyssnaren är passiv och samlar uppdateringarna till en per bildruta.
+    assert 'addEventListener("scroll", begar, { passive: true })' in TRAD_JS
+    assert "requestAnimationFrame(uppdatera)" in TRAD_JS
+    assert 'setAttribute("aria-current", "location")' in TRAD_JS
+    # Menyn kan komma in med en senare swap (första noden i ett tomt träd):
+    # lyssnarna får inte hoppas över för att menyn saknas vid sidladdning.
+    assert 'if (!document.querySelector("[data-tradmeny]")) return;' not in TRAD_JS

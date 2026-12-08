@@ -65,6 +65,14 @@
   </label>
   {% endfor %}
 
+  <label class="grid gap-0.5 text-xs text-stone-500">Att tänka på vid bedömningen
+    <textarea name="vagledning" rows="8" maxlength="{{ maxlangd.vagledning }}" data-raknare
+              placeholder="Svara utifrån er verksamhet, inte utifrån hur {{ instans.systemnamn }} fungerar i dag"
+              class="w-full rounded-md border border-stone-300 px-2 py-1.5 text-sm text-stone-800">{{ instans.vagledning }}</textarea>
+    <span class="text-stone-400">En punkt per rad. Visas under en röd flik i högerkanten på bedömningen,
+      både för medlemmarna och för förvaltare som svarar åt dem. Tomt = ingen flik.</span>
+  </label>
+
   <div>
     <button class="rounded-md bg-blue-900 px-3 py-1.5 text-sm text-white hover:bg-blue-800">Spara</button>
     <a href="/integritet" class="ml-2 text-xs text-stone-500 underline">Visa integritetssidan</a>
