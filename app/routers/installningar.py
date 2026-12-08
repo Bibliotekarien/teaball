@@ -1,6 +1,7 @@
 """Admin-only: instansens texter — organisationen, systemet som ersätts och
 integritetssidans personuppgiftsansvarig, kontaktväg, rättsliga grund,
-lagringsplats och gallring (app/instans.py)."""
+lagringsplats och gallring — samt vägledningen för bedömningen
+(app/instans.py)."""
 
 import logging
 import sqlite3
@@ -68,6 +69,7 @@ def spara(
     rattslig_grund: str = Form(""),
     lagringsplats: str = Form(""),
     gallring: str = Form(""),
+    vagledning: str = Form(""),
     principal: Principal = Depends(krav_admin),
     conn: sqlite3.Connection = Depends(get_conn),
 ):
@@ -80,6 +82,7 @@ def spara(
         rattslig_grund=rattslig_grund,
         lagringsplats=lagringsplats,
         gallring=gallring,
+        vagledning=vagledning,
     )
     audit.info("forvaltare=%s op=installningar_spara", principal.namn)
     request.session[FLASH_SPARAT] = True

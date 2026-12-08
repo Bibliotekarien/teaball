@@ -26,21 +26,29 @@
     }
   });
 
-  // <details data-ordlista>: Esc or a click outside closes the glossary
-  // panel. Without JS the tab itself still toggles it.
+  // <details data-sidoflik> (ordlistan, vägledningen): Esc or a click
+  // outside closes the panel, and opening one closes the other so the
+  // panels never stack. Without JS the tab itself still toggles it.
   document.addEventListener("keydown", function (e) {
-    var ordlista = document.querySelector("details[data-ordlista][open]");
-    if (e.key === "Escape" && ordlista) {
-      ordlista.open = false;
-      ordlista.querySelector("summary").focus();
+    var flik = document.querySelector("details[data-sidoflik][open]");
+    if (e.key === "Escape" && flik) {
+      flik.open = false;
+      flik.querySelector("summary").focus();
     }
   });
   document.addEventListener("click", function (e) {
-    var ordlista = document.querySelector("details[data-ordlista][open]");
-    if (ordlista && !ordlista.contains(e.target)) {
-      ordlista.open = false;
-    }
+    document.querySelectorAll("details[data-sidoflik][open]").forEach(function (flik) {
+      if (!flik.contains(e.target)) flik.open = false;
+    });
   });
+  // toggle does not bubble — listen in the capture phase.
+  document.addEventListener("toggle", function (e) {
+    var flik = e.target;
+    if (!flik.matches || !flik.matches("details[data-sidoflik]") || !flik.open) return;
+    document.querySelectorAll("details[data-sidoflik][open]").forEach(function (annan) {
+      if (annan !== flik) annan.open = false;
+    });
+  }, true);
 
   // <input|textarea maxlength data-raknare>: teckenräknare under fältet när
   // det närmar sig gränsen. Utan den slutar webbläsaren bara ta emot tecken

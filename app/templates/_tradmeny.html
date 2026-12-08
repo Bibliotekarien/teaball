@@ -1,0 +1,29 @@
+{# Sidomenyn i behovsträdet och bedömningen: trädets två översta nivåer som
+   ankarlänkar till raderna (#rad-<id>, som båda vyerna har). Ligger inuti
+   respektive vys rot, så den byggs om med trädet och aldrig pekar på noder
+   som inte längre finns i vyn. Sticky på breda skärmar så den stannar i
+   viewporten medan trädet scrollar; under lg-brytpunkten finns inte plats
+   för en kolumn, så där döljs den. trad.js öppnar en kompakterad gren innan
+   ankarhoppet och markerar medan man scrollar vilken gren man befinner sig i
+   (aria-current) — utan JS är allt öppet och länkarna räcker som de är. #}
+{% macro tradmeny(rotter) %}
+<nav data-tradmeny aria-label="Hoppa till gren"
+     class="hidden w-56 shrink-0 lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto print:hidden">
+  <ul class="grid gap-2 text-sm">
+    {% for n in rotter %}
+    <li>
+      <a href="#rad-{{ n.id }}"
+         class="block break-words rounded px-2 py-1 font-medium hover:bg-stone-100 hover:text-blue-900 {{ 'line-through text-stone-400' if n.status == 'utgår' else 'text-stone-800' }}">{{ n.namn }}</a>
+      {% if n.barn %}
+      <ul class="ml-2 border-l border-stone-200 pl-1 text-xs">
+        {% for b in n.barn %}
+        <li><a href="#rad-{{ b.id }}"
+               class="block break-words rounded px-2 py-0.5 hover:bg-stone-100 hover:text-blue-900 {{ 'line-through text-stone-400' if b.status == 'utgår' else 'text-stone-600' }}">{{ b.namn }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endmacro %}
