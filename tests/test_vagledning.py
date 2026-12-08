@@ -28,11 +28,16 @@ def test_punkterna_skalas_fran_tomma_rader_och_punkttecken():
     assert instans.Instans().vagledning_punkter == []
 
 
-def test_ingen_flik_utan_vagledning(client, app_db):
+def test_ingen_flik_utan_vagledning(client, app_db, klient_fabrik):
     seed_trad(app_db)
-    skapa_medlem(app_db, "Uppsala universitet")
+    medlem = skapa_medlem(app_db, "Uppsala universitet")
     logga_in(client, app_db)
     assert "data-vagledning" not in client.get("/bedomning").text
+    klient = klient_fabrik()
+    klient.get(f"/svara/{ge_token(app_db, medlem)}", follow_redirects=False)
+    svarssida = klient.get("/svara").text
+    assert "data-vagledning" not in svarssida
+    assert "den röda fliken" not in svarssida
 
 
 def test_vagledningen_sparas_och_syns_for_forvaltare_och_medlem(client, app_db, klient_fabrik):
@@ -57,6 +62,8 @@ def test_vagledningen_sparas_och_syns_for_forvaltare_och_medlem(client, app_db, 
     svarssida = klient.get("/svara").text
     assert "data-vagledning" in svarssida
     assert "<li>Det här är behov på en hög nivå</li>" in svarssida
+    # Introtexten pekar på fliken, men bara när det finns råd att läsa.
+    assert "(den röda fliken till höger)" in svarssida
     # Bara på bedömningen, inte på varje sida.
     assert "data-vagledning" not in client.get("/trad").text
 

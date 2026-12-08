@@ -41,7 +41,10 @@
       if (!flik.contains(e.target)) flik.open = false;
     });
   });
-  // toggle does not bubble — listen in the capture phase.
+  // Safety net: clicking the other tab already closes this one via the
+  // click-outside handler above, but a panel opened without a click (e.g.
+  // programmatically) would otherwise leave both open. toggle does not
+  // bubble — listen in the capture phase.
   document.addEventListener("toggle", function (e) {
     var flik = e.target;
     if (!flik.matches || !flik.matches("details[data-sidoflik]") || !flik.open) return;

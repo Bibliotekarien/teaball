@@ -37,19 +37,18 @@ details:not([open]) > summary .gren-summa:not(:empty) {
 /* Sidoflikarna (_ordlista.html, _vagledning.html): lodräta flikar i
    högerkanten som fäller ut en panel; fliken följer med panelens kant när
    den är öppen. Ren <details>. Bredden får aldrig ta hela skärmen — fliken
-   ska alltid gå att klicka. Ordlistan sitter mitt i kanten, vägledningen
-   (.sidoflik-ovre) ovanför den; app.js stänger den ena när den andra öppnas,
-   så panelerna aldrig ligger på varandra. */
+   ska alltid gå att klicka. Ensam sitter en flik mitt i kanten. Finns
+   vägledningen (.sidoflik-ovre) står flikarna i stället kant i kant kring
+   mitten — vägledningen med underkanten, ordlistan med överkanten — så
+   glappet håller oavsett etikettlängd och teckensnitt. app.js stänger den
+   ena när den andra öppnas, och en öppen flik ligger ett lager över den
+   stängda, som annars ritas ovanpå panelen (den kommer senare i sidan). */
 .sidoflik {
   --sidoflik-bredd: min(22rem, calc(100vw - 2.5rem));
-  --sidoflik-topp: 50%;
-}
-.sidoflik-ovre {
-  --sidoflik-topp: calc(50% - 6.5rem);
 }
 .sidoflik > summary {
   position: fixed;
-  top: var(--sidoflik-topp);
+  top: 50%;
   right: 0;
   z-index: 30;
   transform: translateY(-50%);
@@ -61,8 +60,20 @@ details:not([open]) > summary .gren-summa:not(:empty) {
 .sidoflik > summary::-webkit-details-marker {
   display: none;
 }
+.sidoflik-ovre > summary {
+  top: calc(50% - 0.25rem);
+  transform: translateY(-100%);
+}
+body:has(.sidoflik-ovre) .sidoflik:not(.sidoflik-ovre) > summary {
+  top: calc(50% + 0.25rem);
+  transform: none;
+}
 .sidoflik[open] > summary {
   right: var(--sidoflik-bredd);
+}
+.sidoflik[open] > summary,
+.sidoflik[open] > .sidoflik-panel {
+  z-index: 31;
 }
 .sidoflik-panel {
   position: fixed;

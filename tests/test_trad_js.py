@@ -65,3 +65,6 @@ def test_sidomenyn_markerar_aktuell_gren_utan_layoutstorm():
     assert 'addEventListener("scroll", begar, { passive: true })' in TRAD_JS
     assert "requestAnimationFrame(uppdatera)" in TRAD_JS
     assert 'setAttribute("aria-current", "location")' in TRAD_JS
+    # Menyn kan komma in med en senare swap (första noden i ett tomt träd):
+    # lyssnarna får inte hoppas över för att menyn saknas vid sidladdning.
+    assert 'if (!document.querySelector("[data-tradmeny]")) return;' not in TRAD_JS

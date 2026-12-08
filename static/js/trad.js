@@ -303,10 +303,11 @@
 // höjd och hoppas över. Längst ned på sidan når de sista raderna aldrig
 // linjen — har man klickat sig dit (ankaret i URL:en syns i fönstret) gäller
 // då ankaret. Menyn byts ut med trädet vid htmx-swappar, så den slås upp på
-// nytt varje gång i stället för att sparas.
+// nytt varje gång i stället för att sparas. Lyssnarna registreras även när
+// sidan laddas utan meny (tomt eller bortfiltrerat träd), eftersom menyn
+// kan komma in med en senare swap; uppdatera() gör ingenting utan meny.
 (function () {
   "use strict";
-  if (!document.querySelector("[data-tradmeny]")) return;
   var vantar = false;
 
   function aktuellLank(lankar) {
