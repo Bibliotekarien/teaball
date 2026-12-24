@@ -1,0 +1,15 @@
+# Undantag för osv-scanner (jobbet `beroenden` i .github/workflows/sakerhet.yml).
+#
+# Varje undantag ska ha ett skäl och ett slutdatum. När datumet passerat blir
+# jobbet rött igen, och då ska undantaget prövas på nytt: finns en rättad
+# version, uppgradera i stället för att förlänga.
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = """
+Pillow <= 13.0.0: heltalsdivision och modulo i ImageMath kan krascha processen \
+(SIGFPE) för INT32_MIN / -1. Ingen rättad version finns ännu (publicerad \
+2026-12-22). Pillow kommer bara in transitivt via WeasyPrint, och varken \
+teaball eller WeasyPrint 70.0 anropar ImageMath, så sårbarheten nås inte.\
+"""
