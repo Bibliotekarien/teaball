@@ -22,11 +22,17 @@ on:
     branches: [main]
   # Varje måndag, även veckor utan PR eller push: nya sårbarheter i det som
   # redan ligger på main syns, och ett undantag i osv-scanner.toml som löpt
-  # ut gör jobbet rött direkt i stället för vid nästa PR. Ett rött schemalagt
-  # jobb mejlas till den som senast ändrade schemat. SBOM-jobbet kör bara
-  # vid push och påverkas inte.
+  # ut gör jobbet rött direkt i stället för vid nästa PR. gitleaks går också
+  # igenom historiken igen, så nya regler kan ge rött en måndag utan commit.
+  # SBOM-jobbet kör bara vid push och påverkas inte.
+  #
+  # Ett rött schemalagt jobb mejlas till den som senast ändrade cron-raden,
+  # och GitHub stänger av schemat efter 60 dagar utan aktivitet i repot. Se
+  # docs/overlamning.md, avsnitt 4, för hur larmen når rätt person.
   schedule:
     - cron: "17 6 * * 1"
+  # Manuell körning, för att prova att larmet når fram (se overlamning.md).
+  workflow_dispatch:
 
 permissions:
   contents: read
