@@ -11,9 +11,10 @@ id = "GHSA-rr9w-vmjp-9cg9"
 ignoreUntil = 2027-01-31T00:00:00Z
 reason = """
 Pillow <= 13.0.0: heltalsdivision och modulo i ImageMath kan krascha processen \
-(SIGFPE) för INT32_MIN / -1. Ingen rättad version finns ännu (publicerad \
-2026-12-22). I uv.lock kommer pillow in transitivt via WeasyPrint, och openpyxl \
-använder pillow om det är installerat. Varken teaball, WeasyPrint 70.0 eller openpyxl \
-anropar ImageMath, så sårbarheten nås inte. Vid förlängning: sök efter \
-ImageMath i app/ och site-packages igen (se issue #134).\
+(SIGFPE) för INT32_MIN / -1. Advisoryn publicerades 2026-12-22. Ingen rättad \
+version fanns när det kontrollerades 2026-12-24. I uv.lock kommer pillow in \
+transitivt via WeasyPrint, och openpyxl använder pillow om det är installerat. \
+Varken teaball, WeasyPrint 70.0 eller openpyxl anropar ImageMath, och inga \
+användar- eller externbilder når pillow, så sårbarheten nås inte. Vid \
+förlängning: gör alla kontroller i issue #134 i Bibliotekarien/teaball igen.\
 """
