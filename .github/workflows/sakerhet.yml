@@ -20,6 +20,13 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Varje måndag, även veckor utan PR eller push: nya sårbarheter i det som
+  # redan ligger på main syns, och ett undantag i osv-scanner.toml som löpt
+  # ut gör jobbet rött direkt i stället för vid nästa PR. Ett rött schemalagt
+  # jobb mejlas till den som senast ändrade schemat. SBOM-jobbet kör bara
+  # vid push och påverkas inte.
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read

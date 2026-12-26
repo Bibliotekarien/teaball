@@ -225,6 +225,13 @@ Oavsett väg ska mottagaren ha minst en person som granskar och mergar
 Dependabot-PR:er. Bilderna i `Dockerfile` är pinnade på digest och uppdateras
 bara genom dem.
 
+Undantag från beroendegranskningen ligger i `osv-scanner.toml`, vart och ett
+med skäl och slutdatum. När ett datum passerat blir jobbet `beroenden` rött,
+både på alla PR:er och i den schemalagda körningen varje måndag. Det slutar
+vara rött först när någon uppgraderar bort sårbarheten eller prövar
+undantaget på nytt. Det är avsiktligt: ett undantag ska inte bli kvar för att
+ingen kom ihåg det.
+
 ## 5. Checklista
 
 | # | Steg | Vem |
