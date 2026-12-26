@@ -232,6 +232,27 @@ vara rött först när någon uppgraderar bort sårbarheten eller prövar
 undantaget på nytt. Det är avsiktligt: ett undantag ska inte bli kvar för att
 ingen kom ihåg det.
 
+Den schemalagda körningen når bara en människa om tre saker stämmer:
+
+- **Rätt person får mejlet.** GitHub mejlar en misslyckad schemalagd körning
+  till den som senast ändrade cron-raden i `.github/workflows/sakerhet.yml`,
+  inte till repots ägare. Den som ska få larmen gör därför själv en commit
+  som rör raden, till exempel genom att byta minut, och har Actions-aviseringar
+  påslagna i sina GitHub-inställningar.
+- **Schemat är påslaget.** I en fork körs inga schemalagda workflows förrän
+  Actions slagits på i forken. Kontrollera under Actions → `sakerhet` att
+  workflowen inte står som avstängd.
+- **Schemat stängs inte av.** I ett publikt repo stänger GitHub av schemalagda
+  workflows efter 60 dagar utan aktivitet i repot, och det mejlas till samma
+  person som ovan. Slå på det igen under Actions → `sakerhet`.
+
+Prova kedjan med Actions → `sakerhet` → *Run workflow*: körningen ska synas,
+och blir den röd ska mejlet komma fram.
+
+Länkarna till issues i `osv-scanner.toml` pekar på `Bibliotekarien/teaball`.
+Väljer mottagaren att forka och vi arkiverar vårt repo, öppna motsvarande
+issue igen i forken och byt länken.
+
 ## 5. Checklista
 
 | # | Steg | Vem |
@@ -248,7 +269,7 @@ ingen kom ihåg det.
 | 10 | Peka om DNS, sätt upp omdirigeringen, eller skapa och skicka nya svarslänkar | Vi respektive mottagaren |
 | 11 | Inställningar, integritetssidan och Matomo-sajten hos mottagaren; radera överförd fil och `teaball.fore-*.db` | Mottagaren |
 | 12 | Städning hos oss (nedan), när mottagaren bekräftat att allt fungerar | Vi |
-| 13 | Repot: ta bort deploy-nyckeln, flytta eller forka, slå på Dependabot och Actions | Båda |
+| 13 | Repot: ta bort deploy-nyckeln, flytta eller forka, slå på Dependabot och Actions. Mottagaren rör cron-raden i `sakerhet.yml` och provkör `sakerhet` manuellt (avsnitt 4, beroendegranskningen) | Båda |
 
 **Städning hos oss** (steg 12), i den här ordningen. Skriv ned datum för
 varje punkt som rör data.

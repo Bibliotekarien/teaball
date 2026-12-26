@@ -4,10 +4,8 @@
 # jobbet rött igen, och då ska undantaget prövas på nytt: finns en rättad
 # version, uppgradera i stället för att förlänga. Bedömningen i `reason`
 # gäller de versioner som nämns där: gör om kontrollen innan ett undantag
-# förlängs. Jobbet körs också varje måndag, så ett utgånget datum syns även
-# veckor utan PR.
+# förlängs.
 
-# Uppföljning: https://github.com/Bibliotekarien/teaball/issues/134
 [[IgnoredVulns]]
 id = "GHSA-rr9w-vmjp-9cg9"
 ignoreUntil = 2027-01-31T00:00:00Z
@@ -15,7 +13,7 @@ reason = """
 Pillow <= 13.0.0: heltalsdivision och modulo i ImageMath kan krascha processen \
 (SIGFPE) för INT32_MIN / -1. Ingen rättad version finns ännu (publicerad \
 2026-12-22). I uv.lock kommer pillow in transitivt via WeasyPrint, och openpyxl \
-använder det när det finns. Varken teaball, WeasyPrint 70.0 eller openpyxl \
+använder pillow om det är installerat. Varken teaball, WeasyPrint 70.0 eller openpyxl \
 anropar ImageMath, så sårbarheten nås inte. Vid förlängning: sök efter \
 ImageMath i app/ och site-packages igen (se issue #134).\
 """
