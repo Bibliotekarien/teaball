@@ -31,7 +31,9 @@ on:
   # docs/overlamning.md, avsnitt 4, för hur larmen når rätt person.
   schedule:
     - cron: "17 6 * * 1"
-  # Manuell körning, för att prova att larmet når fram (se overlamning.md).
+  # Manuell körning: visar att workflowen är påslagen. Mejlet från en sådan
+  # körning går till den som startar den, inte till cron-radens ägare — hur
+  # larmet provas på riktigt står i docs/overlamning.md, *Schemalagda larm*.
   workflow_dispatch:
 
 permissions:

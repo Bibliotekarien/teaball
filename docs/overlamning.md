@@ -232,26 +232,42 @@ vara rött först när någon uppgraderar bort sårbarheten eller prövar
 undantaget på nytt. Det är avsiktligt: ett undantag ska inte bli kvar för att
 ingen kom ihåg det.
 
+### Schemalagda larm
+
 Den schemalagda körningen når bara en människa om tre saker stämmer:
 
 - **Rätt person får mejlet.** GitHub mejlar en misslyckad schemalagd körning
   till den som senast ändrade cron-raden i `.github/workflows/sakerhet.yml`,
-  inte till repots ägare. Den som ska få larmen gör därför själv en commit
-  som rör raden, till exempel genom att byta minut, och har Actions-aviseringar
-  påslagna i sina GitHub-inställningar.
+  inte till repots ägare. Vem det är i dag visar
+  `git log -1 --no-patch --format='%an' -L '/cron:/,+1:.github/workflows/sakerhet.yml'`. Den som ska få
+  larmen gör därför själv en commit som rör raden, till exempel genom att byta
+  minut, och har aviseringar för Actions påslagna (GitHub: Settings →
+  Notifications → System → Actions).
 - **Schemat är påslaget.** I en fork körs inga schemalagda workflows förrän
   Actions slagits på i forken. Kontrollera under Actions → `sakerhet` att
   workflowen inte står som avstängd.
 - **Schemat stängs inte av.** I ett publikt repo stänger GitHub av schemalagda
-  workflows efter 60 dagar utan aktivitet i repot, och det mejlas till samma
-  person som ovan. Slå på det igen under Actions → `sakerhet`.
+  workflows efter 60 dagar utan aktivitet i repot, och varnar innan det sker.
+  Slå på det igen under Actions → `sakerhet`.
 
-Prova kedjan med Actions → `sakerhet` → *Run workflow*: körningen ska synas,
-och blir den röd ska mejlet komma fram.
+**Provkörning.** En manuell körning (Actions → `sakerhet` → *Run workflow*)
+mejlas till den som startar den, inte till cron-radens ägare, och en grön
+körning skickar inget mejl alls. Ett meningsfullt prov kräver därför att den
+som rörde cron-raden själv startar en körning som blir röd:
 
-Länkarna till issues i `osv-scanner.toml` pekar på `Bibliotekarien/teaball`.
-Väljer mottagaren att forka och vi arkiverar vårt repo, öppna motsvarande
-issue igen i forken och byt länken.
+1. Skapa en provgren där `ignoreUntil` i `osv-scanner.toml` har ett passerat
+   datum, och pusha den utan att öppna en PR.
+2. Välj provgrenen under *Run workflow*. Jobbet `beroenden` ska bli rött och
+   mejlet komma fram.
+3. Radera provgrenen.
+
+Det visar att aviseringarna fungerar för den personen. Att samma person får
+måndagslarmet följer av att det var den som rörde cron-raden.
+
+**Vid en fork.** Hänvisningarna till issues i `osv-scanner.toml` gäller
+`Bibliotekarien/teaball`, som arkiveras och då inte längre går att arbeta i.
+Slå på Issues i forken, öppna motsvarande issue där och byt hänvisningen i
+`osv-scanner.toml`.
 
 ## 5. Checklista
 
@@ -269,7 +285,7 @@ issue igen i forken och byt länken.
 | 10 | Peka om DNS, sätt upp omdirigeringen, eller skapa och skicka nya svarslänkar | Vi respektive mottagaren |
 | 11 | Inställningar, integritetssidan och Matomo-sajten hos mottagaren; radera överförd fil och `teaball.fore-*.db` | Mottagaren |
 | 12 | Städning hos oss (nedan), när mottagaren bekräftat att allt fungerar | Vi |
-| 13 | Repot: ta bort deploy-nyckeln, flytta eller forka, slå på Dependabot och Actions. Mottagaren rör cron-raden i `sakerhet.yml` och provkör `sakerhet` manuellt (avsnitt 4, beroendegranskningen) | Båda |
+| 13 | Repot: ta bort deploy-nyckeln, flytta eller forka, slå på Dependabot och Actions; schemalagda larm och provkörning (avsnitt 4, *Schemalagda larm*) | Båda |
 
 **Städning hos oss** (steg 12), i den här ordningen. Skriv ned datum för
 varje punkt som rör data.
