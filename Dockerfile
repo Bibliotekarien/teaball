@@ -59,6 +59,15 @@ RUN mkdir -p /data \
     && groupadd --gid 1505 appuser \
     && useradd --uid 1505 --gid 1505 --no-create-home appuser \
     && chown -R appuser:appuser /data
+# fontconfig (WeasyPrint) bygger sin typsnittscache vid första PDF-exporten
+# och behöver en skrivbar katalog för den. appuser har ingen hemkatalog, så
+# utan XDG_CACHE_HOME skrev varje export "Fontconfig error: No writable cache
+# directories". En cache byggd i imagen hjälper inte: lagren sparar
+# katalogernas tidsstämplar i hela sekunder, cachen har dem med nanosekunder,
+# och fontconfig kasserar den som inaktuell (provat i #143). Cachen i /tmp
+# lever med containern. Jobbet image i tests.yml failar om varningen kommer
+# tillbaka.
+ENV XDG_CACHE_HOME=/tmp/.cache
 USER appuser
 
 EXPOSE 8000
