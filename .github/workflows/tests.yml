@@ -168,7 +168,10 @@ jobs:
           assert pdf.startswith(b"%PDF"), "ingen PDF"
           typsnitt = sorted({m.decode() for m in re.findall(rb"/BaseFont\s*/([^\s/<>\[\]()]+)", pdf)})
           print(len(pdf), "byte PDF, typsnitt:", typsnitt or "inga /BaseFont hittade")
-          assert any("LiberationSans" in t for t in typsnitt), "Liberation Sans är inte inbäddat"
+          # Namnet har ett delmängdsprefix och skrivs med bindestreck
+          # (VRMYHF+Liberation-Sans), så jämförelsen bortser från båda.
+          namn = [t.split("+")[-1].replace("-", "") for t in typsnitt]
+          assert any(n.startswith("LiberationSans") for n in namn), "Liberation Sans är inte inbäddat"
           PY
 
       - name: Containerns logg
