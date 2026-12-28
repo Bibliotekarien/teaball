@@ -8,7 +8,9 @@ name: tests
 # den som tar över det. Säkerhetskontrollerna ligger i sakerhet.yml.
 #
 # Pythonversionen kommer från .python-version (3.12, samma som Dockerfilens
-# python:3.12-slim); uv läser den filen.
+# python:3.12-slim); uv läser den filen. Två saker har teaball utöver
+# plattformen: uv-versionen läses ur Dockerfilen (.github/scripts/uv_version.sh)
+# och jobbet image bygger och startar imagen.
 
 on:
   pull_request:
@@ -103,6 +105,78 @@ jobs:
       # pyproject.toml.
       - name: Rapport
         run: uv run --no-sync coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+  # Imagen byggs och startas, så att en trasig Dockerfile syns på PR:en och
+  # inte först vid driftsättningen. Jobben ovan kör på runnern och provar
+  # aldrig det som bara finns i imagen: digesterna i FROM-raderna, apt-paketen
+  # för WeasyPrint, uv sync i python:3.12-slim, appuser och CMD. Det gäller
+  # särskilt Dependabots docker-PR:er, som bara ändrar Dockerfile.
+  # Ingen push och inga secrets: imagen lämnar aldrig runnern.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Bygg imagen
+        run: docker build -t teaball:ci .
+
+      # Som i produktion: COOKIE_SECURE=1 gör att appen vägrar starta utan
+      # SECRET_KEY, så nyckeln måste finnas. Den är bara till för den här
+      # körningen. DB_PATH pekar på /data, den enda katalog appuser får
+      # skriva i (se Dockerfile).
+      - name: Starta containern
+        run: |
+          docker run -d --name teaball-ci -p 127.0.0.1:8000:8000 \
+            -e SECRET_KEY="ci-$GITHUB_RUN_ID" -e COOKIE_SECURE=1 \
+            -e DB_PATH=/data/teaball.db teaball:ci
+
+      # Samma anrop som healthchecken i docker-compose.standalone.yml, men
+      # utifrån: det provar också att uvicorn lyssnar på containerns port.
+      # Varje anrop har en egen timeout och hela väntan ett tak, så en container
+      # som tar emot anslutningen men aldrig svarar failar inom en halv minut
+      # och når loggsteget, i stället för att hänga tills jobbets timeout.
+      - name: Vänta på /health
+        timeout-minutes: 2
+        run: |
+          slut=$((SECONDS + 30))
+          until curl -fsS --max-time 3 http://127.0.0.1:8000/health; do
+            if (( SECONDS >= slut )); then
+              echo "::error::Containern svarade inte på /health inom 30 sekunder."
+              exit 1
+            fi
+            sleep 1
+          done
+
+      # PDF-exporten är det beroende som är mest känsligt för imagen: WeasyPrint
+      # laddar Pango från apt-raden och behöver typsnittet Liberation Sans
+      # (fonts-liberation), som rapportmallarna anger. Saknas typsnittet blir
+      # det ändå en giltig PDF med ett reservtypsnitt, så steget kontrollerar
+      # att Liberation Sans är inbäddat. Okomprimerad PDF, annars ligger
+      # typsnittsnamnet i en komprimerad objektström. Steget provar inte hur
+      # rapporten ser ut.
+      - name: PDF i containern
+        run: |
+          docker exec -i teaball-ci python - <<'PY'
+          import re
+          import weasyprint
+          html = '<p style="font-family: \'Liberation Sans\'">Förmågekarta åäö</p>'
+          pdf = weasyprint.HTML(string=html).write_pdf(uncompressed_pdf=True)
+          assert pdf.startswith(b"%PDF"), "ingen PDF"
+          typsnitt = sorted({m.decode() for m in re.findall(rb"/BaseFont\s*/([^\s/<>\[\]()]+)", pdf)})
+          print(len(pdf), "byte PDF, typsnitt:", typsnitt or "inga /BaseFont hittade")
+          # Namnet har ett delmängdsprefix och skrivs med bindestreck
+          # (VRMYHF+Liberation-Sans), så jämförelsen bortser från båda.
+          namn = [t.split("+")[-1].replace("-", "") for t in typsnitt]
+          assert any(n.startswith("LiberationSans") for n in namn), "Liberation Sans är inte inbäddat"
+          PY
+
+      - name: Containerns logg
+        if: always()
+        run: docker logs teaball-ci
 
   # README-badgen. Ett eget jobb så att skrivrätten aldrig delas med kod som
   # kommer ur en PR: det kör bara efter push till main, och bara det som
