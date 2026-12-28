@@ -161,12 +161,14 @@ jobs:
       - name: PDF i containern
         run: |
           docker exec -i teaball-ci python - <<'PY'
+          import re
           import weasyprint
           html = '<p style="font-family: \'Liberation Sans\'">Förmågekarta åäö</p>'
           pdf = weasyprint.HTML(string=html).write_pdf(uncompressed_pdf=True)
           assert pdf.startswith(b"%PDF"), "ingen PDF"
-          assert b"LiberationSans" in pdf, "Liberation Sans är inte inbäddat: saknas fonts-liberation?"
-          print(len(pdf), "byte PDF med Liberation Sans")
+          typsnitt = sorted({m.decode() for m in re.findall(rb"/BaseFont\s*/([^\s/<>\[\]()]+)", pdf)})
+          print(len(pdf), "byte PDF, typsnitt:", typsnitt or "inga /BaseFont hittade")
+          assert any("LiberationSans" in t for t in typsnitt), "Liberation Sans är inte inbäddat"
           PY
 
       - name: Containerns logg
