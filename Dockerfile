@@ -19,9 +19,19 @@ WORKDIR /srv/teaball
 
 # WeasyPrint (PDF-exporten) renderar text via Pango; slim-imagen saknar både
 # biblioteken och typsnitt. Liberation Sans ger rapporterna Arial-metrik.
+#
+# fontconfig (paketet med fc-cache) och fc-cache -f bygger typsnittscachen i
+# /var/cache/fontconfig medan bygget kör som root. Utan den sökte fontconfig
+# igenom typsnittskatalogerna vid varje PDF-export och försökte spara
+# resultatet, men appuser har ingen hemkatalog och får inte skriva i
+# systemcachen: "Fontconfig error: No writable cache directories" i loggen,
+# en gång per katalog och process. Jobbet image i tests.yml failar om
+# varningen kommer tillbaka.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-liberation \
+       fontconfig \
+    && fc-cache -f \
     && rm -rf /var/lib/apt/lists/*
 
 # Beroendena installeras exakt från uv.lock — samma versioner, med samma uv,

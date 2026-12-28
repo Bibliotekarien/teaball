@@ -158,9 +158,16 @@ jobs:
       # att Liberation Sans är inbäddat. Okomprimerad PDF, annars ligger
       # typsnittsnamnet i en komprimerad objektström. Steget provar inte hur
       # rapporten ser ut.
+      #
+      # stderr sparas och visas, och steget failar på "Fontconfig error":
+      # typsnittscachen byggs i Dockerfilen, och saknas den igen skriver
+      # fontconfig felet vid varje PDF-export i produktion.
       - name: PDF i containern
+        timeout-minutes: 2
         run: |
-          docker exec -i teaball-ci python - <<'PY'
+          stderr="$RUNNER_TEMP/pdf-stderr.txt"
+          trap 'cat "$stderr" >&2' EXIT
+          docker exec -i teaball-ci python - 2>"$stderr" <<'PY'
           import re
           import weasyprint
           html = '<p style="font-family: \'Liberation Sans\'">Förmågekarta åäö</p>'
@@ -173,6 +180,10 @@ jobs:
           namn = [t.split("+")[-1].replace("-", "") for t in typsnitt]
           assert any(n.startswith("LiberationSans") for n in namn), "Liberation Sans är inte inbäddat"
           PY
+          if grep -q "Fontconfig error" "$stderr"; then
+            echo "::error::fontconfig skrev fel (se nedan): typsnittscachen i imagen saknas eller är inaktuell, se Dockerfile."
+            exit 1
+          fi
 
       - name: Containerns logg
         if: always()
