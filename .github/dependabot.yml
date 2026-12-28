@@ -1,13 +1,21 @@
 version: 2
 
+# Takt (2026-12): kodpaket och actions en gång i månaden, images varje vecka.
+# Säkerhetsuppdateringar följer inte schemat — de kommer direkt när en
+# sårbarhet publiceras. Det gäller inte images: GitHubs advisory-databas
+# täcker inte container-images, så image-PR:en är enda vägen in för
+# OS-patchar i basimagen och behåller veckotakten. Minor/patch samlas i en
+# grupp per post; huvudversioner och Anubis kommer var för sig och läses
+# innan merge.
+
 updates:
   - package-ecosystem: uv
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     cooldown:
       default-days: 7
-    # Minor/patch samlas i en PR per vecka och ekosystem. Huvudversioner
+    # Minor/patch samlas i en PR per månad och ekosystem. Huvudversioner
     # kommer var för sig och läses innan merge.
     groups:
       uv-minor-patch:
@@ -25,12 +33,20 @@ updates:
     ignore:
       - dependency-name: python
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    groups:
+      docker-minor-patch:
+        patterns: ["*"]
+        exclude-patterns: ["techarohq/anubis"]
+        update-types: [minor, patch]
 
   # De SHA-pinnade actions i .github/workflows. Bumpades tidigare i
   # bibliotekarien-platform, när jobben låg där.
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     cooldown:
       default-days: 7
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
