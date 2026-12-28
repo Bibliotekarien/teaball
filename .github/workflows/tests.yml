@@ -185,6 +185,11 @@ jobs:
             exit 1
           fi
 
+      - name: DIAGNOS fontconfig (tas bort före merge)
+        if: always()
+        run: |
+          docker exec teaball-ci sh -c 'id; echo "HOME=$HOME XDG_CACHE_HOME=$XDG_CACHE_HOME"; ls -la /var/cache/fontconfig; ls -laR /tmp/.cache 2>&1 | head -40; ls -la --time-style=full-iso /usr/share/fonts /usr/share/fonts/truetype /usr/share/fonts/truetype/liberation; fc-cache -v 2>&1 | tail -15' || true
+
       - name: Containerns logg
         if: always()
         run: docker logs teaball-ci

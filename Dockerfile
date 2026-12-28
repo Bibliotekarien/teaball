@@ -69,6 +69,7 @@ RUN mkdir -p /data \
     && groupadd --gid 1505 appuser \
     && useradd --uid 1505 --gid 1505 --no-create-home appuser \
     && chown -R appuser:appuser /data
+ENV XDG_CACHE_HOME=/tmp/.cache
 USER appuser
 
 EXPOSE 8000
