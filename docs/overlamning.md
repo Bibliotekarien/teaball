@@ -223,7 +223,8 @@ Dependabot. Det finns två vägar:
 
 Oavsett väg ska mottagaren ha minst en person som granskar och mergar
 Dependabot-PR:er. Bilderna i `Dockerfile` är pinnade på digest och uppdateras
-bara genom dem.
+bara genom dem. Jobbet `image` i `tests.yml` bygger och startar imagen på
+varje PR, så en sådan PR som är grön går att bygga.
 
 Undantag från beroendegranskningen ligger i `osv-scanner.toml`, vart och ett
 med skäl och slutdatum. När ett datum passerat blir jobbet `beroenden` rött,
