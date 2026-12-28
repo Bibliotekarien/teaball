@@ -148,8 +148,15 @@ jobs:
         with:
           persist-credentials: false
 
+      # Samma uv som imagen: se .github/scripts/uv_version.sh.
+      - name: uv-version från Dockerfile
+        id: uv-version
+        run: .github/scripts/uv_version.sh
+
       - name: Installera uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ steps.uv-version.outputs.version }}
 
       # uv skriver filen men ekar den också till stdout; det ekot vill vi inte
       # ha i loggen.
