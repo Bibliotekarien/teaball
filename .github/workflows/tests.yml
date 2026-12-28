@@ -160,8 +160,9 @@ jobs:
       # rapporten ser ut.
       #
       # stderr sparas och visas, och steget failar på "Fontconfig error":
-      # typsnittscachen byggs i Dockerfilen, och saknas den igen skriver
-      # fontconfig felet vid varje PDF-export i produktion.
+      # fontconfig behöver en skrivbar cachekatalog (XDG_CACHE_HOME i
+      # Dockerfilen), och saknas den skriver det felet vid varje PDF-export i
+      # produktion.
       - name: PDF i containern
         timeout-minutes: 2
         run: |
@@ -184,11 +185,6 @@ jobs:
             echo "::error::fontconfig skrev fel (se nedan): typsnittscachen i imagen saknas eller är inaktuell, se Dockerfile."
             exit 1
           fi
-
-      - name: DIAGNOS fontconfig (tas bort före merge)
-        if: always()
-        run: |
-          docker exec teaball-ci sh -c 'id; echo "HOME=$HOME XDG_CACHE_HOME=$XDG_CACHE_HOME"; ls -la /var/cache/fontconfig; ls -laR /tmp/.cache 2>&1 | head -40; ls -la --time-style=full-iso /usr/share/fonts /usr/share/fonts/truetype /usr/share/fonts/truetype/liberation; fc-cache -v 2>&1 | tail -15' || true
 
       - name: Containerns logg
         if: always()

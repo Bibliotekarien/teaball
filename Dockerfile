@@ -19,19 +19,9 @@ WORKDIR /srv/teaball
 
 # WeasyPrint (PDF-exporten) renderar text via Pango; slim-imagen saknar både
 # biblioteken och typsnitt. Liberation Sans ger rapporterna Arial-metrik.
-#
-# fontconfig (paketet med fc-cache) och fc-cache -f bygger typsnittscachen i
-# /var/cache/fontconfig medan bygget kör som root. Utan den sökte fontconfig
-# igenom typsnittskatalogerna vid varje PDF-export och försökte spara
-# resultatet, men appuser har ingen hemkatalog och får inte skriva i
-# systemcachen: "Fontconfig error: No writable cache directories" i loggen,
-# en gång per katalog och process. Jobbet image i tests.yml failar om
-# varningen kommer tillbaka.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-liberation \
-       fontconfig \
-    && fc-cache -f \
     && rm -rf /var/lib/apt/lists/*
 
 # Beroendena installeras exakt från uv.lock — samma versioner, med samma uv,
@@ -69,6 +59,14 @@ RUN mkdir -p /data \
     && groupadd --gid 1505 appuser \
     && useradd --uid 1505 --gid 1505 --no-create-home appuser \
     && chown -R appuser:appuser /data
+# fontconfig (WeasyPrint) bygger sin typsnittscache vid första PDF-exporten
+# och behöver en skrivbar katalog för den. appuser har ingen hemkatalog, så
+# utan XDG_CACHE_HOME skrev varje export "Fontconfig error: No writable cache
+# directories". En cache byggd i imagen hjälper inte: lagren sparar
+# katalogernas tidsstämplar i hela sekunder, cachen har dem med nanosekunder,
+# och fontconfig kasserar den som inaktuell (provat i #143). Cachen i /tmp
+# lever med containern. Jobbet image i tests.yml failar om varningen kommer
+# tillbaka.
 ENV XDG_CACHE_HOME=/tmp/.cache
 USER appuser
 
