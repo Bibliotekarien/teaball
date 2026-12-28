@@ -136,21 +136,38 @@ jobs:
 
       # Samma anrop som healthchecken i docker-compose.standalone.yml, men
       # utifrån: det provar också att uvicorn lyssnar på containerns port.
+      # Varje anrop har en egen timeout och hela väntan ett tak, så en container
+      # som tar emot anslutningen men aldrig svarar failar inom en halv minut
+      # och når loggsteget, i stället för att hänga tills jobbets timeout.
       - name: Vänta på /health
+        timeout-minutes: 2
         run: |
-          for _ in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8000/health; then exit 0; fi
+          slut=$((SECONDS + 30))
+          until curl -fsS --max-time 3 http://127.0.0.1:8000/health; do
+            if (( SECONDS >= slut )); then
+              echo "::error::Containern svarade inte på /health inom 30 sekunder."
+              exit 1
+            fi
             sleep 1
           done
-          echo "::error::Containern svarade inte på /health inom 30 sekunder."
-          exit 1
 
       # PDF-exporten är det beroende som är mest känsligt för imagen: WeasyPrint
-      # laddar Pango från apt-raden när den importeras och renderar. Steget
-      # provar att det går, inte hur rapporten ser ut.
+      # laddar Pango från apt-raden och behöver typsnittet Liberation Sans
+      # (fonts-liberation), som rapportmallarna anger. Saknas typsnittet blir
+      # det ändå en giltig PDF med ett reservtypsnitt, så steget kontrollerar
+      # att Liberation Sans är inbäddat. Okomprimerad PDF, annars ligger
+      # typsnittsnamnet i en komprimerad objektström. Steget provar inte hur
+      # rapporten ser ut.
       - name: PDF i containern
         run: |
-          docker exec teaball-ci python -c "import weasyprint; pdf = weasyprint.HTML(string='<p>Förmågekarta åäö</p>').write_pdf(); assert pdf.startswith(b'%PDF'); print(len(pdf), 'byte PDF')"
+          docker exec -i teaball-ci python - <<'PY'
+          import weasyprint
+          html = '<p style="font-family: \'Liberation Sans\'">Förmågekarta åäö</p>'
+          pdf = weasyprint.HTML(string=html).write_pdf(uncompressed_pdf=True)
+          assert pdf.startswith(b"%PDF"), "ingen PDF"
+          assert b"LiberationSans" in pdf, "Liberation Sans är inte inbäddat: saknas fonts-liberation?"
+          print(len(pdf), "byte PDF med Liberation Sans")
+          PY
 
       - name: Containerns logg
         if: always()
