@@ -1,7 +1,8 @@
 # uv från den officiella imagen, låst som tagg@digest (OCI-index):
 # oföränderlig och ingen pip i kedjan. Ett eget FROM-steg och inte
 # COPY --from=<image>, eftersom Dependabots docker-post bara läser FROM-rader;
-# så bumpas uv som andra images.
+# så bumpas uv som andra images. CI läser versionen från den här raden
+# (.github/scripts/uv_version.sh), så testerna kör samma uv som bygget.
 FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
 # Pinnad på digest (3.12-slim, hämtad 2026-08-25) — bumpa medvetet, inte via
@@ -23,9 +24,10 @@ RUN apt-get update \
        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-liberation \
     && rm -rf /var/lib/apt/lists/*
 
-# Beroendena installeras exakt från uv.lock — samma versioner som CI provar
-# (uv sync --locked i .github/workflows/tests.yml). --locked avbryter bygget
-# om låsfilen inte stämmer med pyproject.toml i stället för att lösa om.
+# Beroendena installeras exakt från uv.lock — samma versioner, med samma uv,
+# som CI provar (uv sync --locked i .github/workflows/tests.yml). --locked
+# avbryter bygget om låsfilen inte stämmer med pyproject.toml i stället för att
+# lösa om.
 # UV_PYTHON_DOWNLOADS=never håller imagens egen Python 3.12 som tolk.
 # venv:en ligger först i PATH, så CMD:ns uvicorn, healthcheckens python3 och
 # `docker compose exec web python scripts/...` alla kör med de låsta paketen.

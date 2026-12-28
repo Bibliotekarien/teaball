@@ -39,9 +39,16 @@ jobs:
           # (eller kod ur PR:en) kan använda det.
           persist-credentials: false
 
+      # Samma uv som Dockerfilen bygger imagen med, inte senaste: se
+      # .github/scripts/uv_version.sh.
+      - name: uv-version från Dockerfile
+        id: uv-version
+        run: .github/scripts/uv_version.sh
+
       - name: Installera uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ steps.uv-version.outputs.version }}
           enable-cache: true
           cache-dependency-glob: uv.lock
 
@@ -69,9 +76,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: uv-version från Dockerfile
+        id: uv-version
+        run: .github/scripts/uv_version.sh
+
       - name: Installera uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ steps.uv-version.outputs.version }}
           enable-cache: true
           cache-dependency-glob: uv.lock
 
