@@ -224,11 +224,15 @@ Dependabot. Det finns två vägar:
 Oavsett väg ska mottagaren ha minst en person som granskar och mergar
 Dependabot-PR:er. Bilderna i `Dockerfile` är pinnade på digest och uppdateras
 bara genom dem. Jobbet `image` i `tests.yml` bygger och startar imagen på
-varje PR och provar att den svarar på `/health` och kan göra en PDF. Jobbet
+varje PR och provar att den svarar på `/health` och kan göra en PDF. Det
 blir också rött om PDF-exporten skriver `Fontconfig error`, se
-`XDG_CACHE_HOME` i `Dockerfile`. Jobbet provar inte compose-filerna, er
-datakatalog eller en befintlig databas: kontrollera inloggning och en
-rapportexport efter driftsättningen.
+`XDG_CACHE_HOME` i `Dockerfile`. PDF:en blir ändå rätt, så användarna märker
+inget, men felet hamnar i loggen och exporten kan bli långsammare: rätta det
+i samma PR i stället för att merga den röd. Jobbet provar inte
+compose-filerna, er datakatalog eller en befintlig databas: kontrollera
+inloggning och en rapportexport efter driftsättningen. Appen behöver kunna
+skriva i `/data` och `/tmp`; kör ni containern med `read_only: true`, ge
+`/tmp` som `tmpfs`.
 
 Undantag från beroendegranskningen ligger i `osv-scanner.toml`, vart och ett
 med skäl och slutdatum. När ett datum passerat blir jobbet `beroenden` rött,
