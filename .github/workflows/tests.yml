@@ -182,7 +182,7 @@ jobs:
           assert any(n.startswith("LiberationSans") for n in namn), "Liberation Sans är inte inbäddat"
           PY
           if grep -q "Fontconfig error" "$stderr"; then
-            echo "::error::fontconfig skrev fel (se nedan), troligen saknar den en skrivbar cachekatalog. Kontrollera XDG_CACHE_HOME i Dockerfile och om basimagen just uppdaterats."
+            echo "::error::fontconfig skrev fel (se nedan), troligen saknar den en skrivbar cachekatalog. Kontrollera XDG_CACHE_HOME i Dockerfile och om basimagen just uppdaterats (t.ex. av Dependabot)."
             exit 1
           fi
 

@@ -54,7 +54,7 @@ RUN uv sync --locked --no-dev
 # Service user per platform convention (SERVER_LAYOUT.md UID allocation).
 # Appen skriver bara i /data (DB_PATH eller ORGANISATIONER_DIR i
 # compose-filerna) och, för fontconfigs cache, i /tmp (se XDG_CACHE_HOME
-# nedan). Det är så appen är byggd, inget skydd: rotfilsystemet är inte
+# nedan). Det är inget som tvingas fram: rotfilsystemet är inte
 # skrivskyddat. Kod och venv ägs av root och är bara läsbara för appuser, så
 # en komprometterad process kan inte skriva om installerade paket.
 RUN mkdir -p /data \
@@ -65,11 +65,12 @@ RUN mkdir -p /data \
 # och behöver en skrivbar katalog för den. appuser har ingen hemkatalog, så
 # utan XDG_CACHE_HOME skrev varje export "Fontconfig error: No writable cache
 # directories". En cache byggd i imagen hjälper inte: i #143 kasserade
-# fontconfig den och byggde om samma filer under /tmp/.cache, och
-# typsnittskatalogerna hade tidsstämplar i hela sekunder i imagelagren.
-# Troligen är det skälet, eftersom cachen sparar dem med nanosekunder.
-# Cachen i /tmp lever med containern. Jobbet image i tests.yml failar om
-# varningen kommer tillbaka.
+# fontconfig den och byggde om samma filer under /tmp/.cache. Troligen för
+# att imagelagren sparar katalogernas tidsstämplar i hela sekunder medan
+# cachen har dem med nanosekunder. Cachen i /tmp lever med containern: den
+# första PDF-exporten i en ny container bygger den. Jobbet image i
+# tests.yml failar om felet kommer tillbaka. Med read_only: true behöver
+# /tmp vara en tmpfs (INSTALL.md avsnitt 2).
 ENV XDG_CACHE_HOME=/tmp/.cache
 USER appuser
 
