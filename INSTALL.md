@@ -49,6 +49,9 @@ sudo chown 1505:1505 teaball-data
 sudo chmod 700 teaball-data
 ```
 
+Appen skriver i `/data` (den här katalogen) och i `/tmp` (typsnittscachen för
+PDF-exporten). Kör ni containern med `read_only: true`, ge `/tmp` som `tmpfs`.
+
 Vill ni ha databasen någon annanstans, sätt `TEABALL_DATA_DIR=/sökväg` i
 `.env`. Porten (`127.0.0.1:8000`) ändras med `TEABALL_PORT`, och vilka
 avsändare som får ange klientens IP med `FORWARDED_ALLOW_IPS` (se avsnitt 3).
@@ -152,9 +155,14 @@ Läs in medlemmar och ett startskelett för behovsträdet enligt
 fristående compose-filen blir kommandona:
 
 ```bash
-sudo docker compose -f docker-compose.standalone.yml cp medlemmar.csv web:/tmp/medlemmar.csv
-sudo docker compose -f docker-compose.standalone.yml exec web python scripts/importera_medlemmar.py /tmp/medlemmar.csv
+sudo docker compose -f docker-compose.standalone.yml cp medlemmar.csv web:/data/medlemmar.csv
+sudo docker compose -f docker-compose.standalone.yml exec web python scripts/importera_medlemmar.py /data/medlemmar.csv
+sudo docker compose -f docker-compose.standalone.yml exec web rm /data/medlemmar.csv
 ```
+
+Filen går via `/data` och inte `/tmp`, eftersom `docker compose cp` inte kan
+skriva i en tmpfs (se avsnitt 2). Ta bort den efteråt, annars följer den med
+i backupen.
 
 Formatet framgår av exemplen i `data/` (från DiVA-konsortiet, där Teaball
 började). Vill ni börja behovsträdet från exemplets skelett:

@@ -225,6 +225,9 @@ Oavsett väg ska mottagaren ha minst en person som granskar och mergar
 Dependabot-PR:er. Bilderna i `Dockerfile` är pinnade på digest och uppdateras
 bara genom dem. Jobbet `image` i `tests.yml` bygger och startar imagen på
 varje PR och provar att den svarar på `/health` och kan göra en PDF. Det
+blir också rött om PDF-exporten skriver `Fontconfig error` (se
+`XDG_CACHE_HOME` i `Dockerfile`). PDF:en blir rätt ändå och användarna
+märker inget, men rätta det i samma PR i stället för att merga rött. Jobbet
 provar inte compose-filerna, er datakatalog eller en befintlig databas:
 kontrollera inloggning och en rapportexport efter driftsättningen.
 
